@@ -1,0 +1,71 @@
+#!/bin/sh
+# SPDX-License-Identifier: LGPL-2.1-or-later
+#
+# Build the Debian packages for Cockpit and for machines/ (cockpit-machines) from the
+# current commit, and pack them into one tarball for install.sh.
+#
+# usage: tools/build-debian-bundle OUTPUT_DIR
+#
+# Has to run on the oldest Debian release that install.sh supports.
+
+set -eu
+
+# Upstream releases that this repository's sources are based on. The number of commits in
+# this repository gets appended, so that each build is an upgrade over the previous one.
+COCKPIT_BASE=375
+MACHINES_BASE=362
+
+if [ $# -ne 1 ]; then
+    echo "usage: $0 OUTPUT_DIR" >&2
+    exit 2
+fi
+
+mkdir -p "$1"
+outdir="$(realpath "$1")"
+srcdir="$(realpath "$(dirname "$0")/..")"
+builddir="$(mktemp -d)"
+trap 'rm -rf "$builddir"' EXIT INT TERM
+
+# Build in a pristine clone, without tags: upstream's scripts call `git describe`, which must
+# only find the tag that we set here.
+git clone --quiet --no-tags "$srcdir" "$builddir/cockpit"
+cd "$builddir/cockpit"
+git tag "$COCKPIT_BASE" "$(git rev-list --max-parents=0 HEAD | tail -n1)"
+git submodule --quiet update --init --depth 1 vendor/beipack vendor/ferny vendor/systemd_ctypes node_modules
+
+# Cockpit. The tarball has a pre-built dist/, there is no need to build that twice.
+tarball="$(tools/make-dist | head -n1)"
+version="${tarball##*/cockpit-}"
+version="${version%.tar.xz}"
+mkdir "$builddir/deb-cockpit"
+tar --strip-components=1 -C "$builddir/deb-cockpit" -xf "$tarball"
+(
+    cd "$builddir/deb-cockpit"
+    cp -r tools/debian .
+    sed -i "1 s/(0-/(${version}-/" debian/changelog
+    KEEP_DIST=1 DEB_BUILD_OPTIONS=nocheck dpkg-buildpackage -us -uc -d -b
+)
+
+# cockpit-machines. Upstream copies these files from a Cockpit checkout; use our own.
+git submodule --quiet update --init --depth 1 machines/node_modules
+mkdir machines/pkg machines/tools
+cp -r pkg/lib machines/pkg/lib
+cp tools/node-archive tools/build-debian-copyright machines/tools/
+(
+    cd machines
+    cp node_modules/.package-lock.json package-lock.json
+    cp -r packaging/debian .
+    sed "s/VERSION/${MACHINES_BASE}${version#"$COCKPIT_BASE"}/" debian/changelog.in > debian/changelog
+    tools/node-archive --check-arch-independent --xz -o node.tar.xz
+    tools/build-debian-copyright debian/copyright.template node.tar.xz > debian/copyright
+    dpkg-buildpackage -us -uc -d -b
+)
+
+mkdir "$builddir/debs"
+mv ./*.deb "$builddir"/*.deb "$builddir/debs/"
+rm -f "$builddir"/debs/*-dbgsym_*.deb
+
+bundle="cockpit-debian-$(dpkg --print-architecture).tar"
+tar -C "$builddir/debs" --sort=name --owner=root:0 --group=root:0 -cf "$outdir/$bundle" .
+echo "$version" > "$outdir/version"
+tar -tvf "$outdir/$bundle"

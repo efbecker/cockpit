@@ -1,0 +1,87 @@
+name: debian-packages
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'doc/**'
+      - '.github/upstream/**'
+  workflow_dispatch:
+
+# let a running release finish, so that the newest one ends up as "latest"
+concurrency:
+  group: debian-packages
+
+permissions: {}
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    container: debian:13
+    permissions:
+      contents: read
+    timeout-minutes: 45
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git nodejs xz-utils jq file \
+              autoconf automake build-essential debhelper dh-python gettext asciidoctor \
+              glib-networking libcrypt-dev libglib2.0-dev libgnutls28-dev libjson-glib-dev \
+              libkrb5-dev libpam0g-dev libpolkit-agent-1-dev libsystemd-dev systemd-dev \
+              pkgconf python3 python3-pip python3-setuptools python3-wheel zlib1g-dev openssh-client
+
+      - name: Clone repository
+        uses: actions/checkout@v7
+        with:
+          # the version is the number of commits
+          fetch-depth: 0
+
+      - name: Build packages
+        run: |
+          git config --global --add safe.directory '*'
+          tools/build-debian-bundle out
+
+      - name: Install packages
+        run: |
+          mkdir /tmp/debs
+          tar -C /tmp/debs -xf out/cockpit-debian-${{ matrix.arch }}.tar
+          apt-get install -y --no-install-recommends /tmp/debs/*.deb
+          cockpit-bridge --version
+          test -e /usr/share/cockpit/machines/index.html
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.arch }}
+          path: out/
+
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      # create GitHub release
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version="$(cat amd64/version)"
+          mv amd64/*.tar arm64/*.tar .
+          sha256sum -- *.tar > SHA256SUMS
+          # '+' needs escaping in download URLs
+          gh release create "debian-${version%%+*}" --target "$GITHUB_SHA" --latest \
+              --title "Debian packages $version" \
+              --notes "Packages for Debian 13 and later, installed by install.sh" \
+              ./*.tar SHA256SUMS

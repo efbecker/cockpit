@@ -35,6 +35,18 @@ between these hosts.
 
 ## Installation
 
+### Debian 13 or later
+
+This repository builds its own packages, including the "Virtual machines" page from [machines/](./machines). Install or upgrade them with:
+
+```
+curl -fsSL https://raw.githubusercontent.com/efbecker/cockpit/main/install.sh | sudo sh
+```
+
+Add `-s -- --no-machines` after `sh` to leave out virtual machines and libvirt. See [install.sh](./install.sh) for more.
+
+### Other systems
+
 > [!NOTE]
 > An installation guide can be found at [cockpit-project.org/running.html](https://cockpit-project.org/running.html). Some systems may need extra work, read about it in our [FAQ](https://cockpit-project.org/faq.html#installation)
 
