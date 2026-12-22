@@ -70,19 +70,23 @@ download() {
     tar -C "$tmpdir/debs" -xf "$tmpdir/$bundle"
 }
 
+# By default, a newly installed NetworkManager runs DHCP on each network card that it has no
+# configuration for. That can disrupt a server whose network is set up in some other way.
+preserve_network() {
+    mkdir -p /etc/NetworkManager/conf.d
+    cat > /etc/NetworkManager/conf.d/cockpit-no-auto-default.conf <<EOF
+# Written by Cockpit's install.sh: only activate interfaces that were set up explicitly
+[main]
+no-auto-default=*
+EOF
+}
+
 install_packages() {
-    packages="cockpit cockpit-bridge cockpit-packagekit cockpit-storaged cockpit-system cockpit-ws"
+    packages="cockpit cockpit-bridge cockpit-networkmanager cockpit-packagekit cockpit-storaged cockpit-system cockpit-ws"
     [ -z "$machines" ] || packages="$packages cockpit-machines"
 
-    # Installing NetworkManager on a server that uses something else can disrupt its network
-    if is_installed network-manager; then
-        packages="$packages cockpit-networkmanager"
-    else
-        info "NetworkManager is not installed, leaving out Cockpit's network page"
-    fi
-
     # Everything that is already installed has to be upgraded in step
-    for package in cockpit-doc cockpit-machines cockpit-networkmanager cockpit-sosreport; do
+    for package in cockpit-doc cockpit-machines cockpit-sosreport; do
         case " $packages " in
             *" $package "*) ;;
             *) ! is_installed "$package" || packages="$packages $package" ;;
@@ -94,6 +98,8 @@ install_packages() {
         set -- "$@" "$tmpdir/debs/${package}"_*.deb
         eval "[ -e \"\${$#}\" ]" || die "the release has no $package package"
     done
+
+    is_installed network-manager || preserve_network
 
     info "Installing: $packages"
     # stdin is this script when it is piped into sh, keep apt from reading it
