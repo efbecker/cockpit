@@ -112,6 +112,24 @@ start_services() {
     systemctl enable --now cockpit.socket
     # an upgrade leaves the old web server running
     systemctl try-restart cockpit.service
+    ! is_installed cockpit-machines || start_libvirt
+}
+
+start_libvirt() {
+    # The D-Bus policy of libvirt-dbus refers to a user that its package only creates after D-Bus
+    # has read the policy. Without reading it again, the "Virtual machines" page claims that
+    # libvirt is not active until the next reboot.
+    systemctl reload dbus.service || warn "could not reload the D-Bus configuration"
+
+    # leave hosts alone that were set up with libvirt's modular daemons
+    if ! systemctl is-enabled --quiet virtqemud.socket 2>/dev/null &&
+       ! systemctl is-enabled --quiet virtqemud.service 2>/dev/null; then
+        systemctl enable --now libvirtd.service || warn "could not start libvirtd.service"
+    fi
+
+    # this is how the page talks to libvirt
+    busctl --timeout=30 get-property org.libvirt /org/libvirt/QEMU org.libvirt.Connect LibVersion >/dev/null ||
+        warn "libvirt does not respond, the \"Virtual machines\" page will not work; check: systemctl status libvirtd"
 }
 
 show_result() {
