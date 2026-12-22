@@ -192,7 +192,8 @@ export const DOMAINSTATE: VMState[] = [
     "pmsuspended",
 ];
 
-const transform: Record<string, Record<string, string>> = {
+// This has to be a function: the translations are not loaded yet when this module is
+const get_transform = (): Record<string, Record<string, string>> => ({
     autostart: {
         false: _("disabled"),
         true: _("enabled"),
@@ -266,9 +267,11 @@ const transform: Record<string, Record<string, string>> = {
         dump: _("Dump core"),
         "inject-nmi": _("Inject a non-maskable interrupt"),
     },
-};
+});
 
 export function rephraseUI(key: string, original: string): string {
+    const transform = get_transform();
+
     if (!(key in transform)) {
         logDebug(`rephraseUI(key='${key}', original='${original}'): unknown key`);
         return original;

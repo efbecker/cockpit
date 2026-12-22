@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+
+// Span both columns of the overview's card grid, like the VM listing below
+.ct-cards-grid > #top-cpu-vms {
+    grid-column: 1 / -1;
+}
+
+.top-cpu-row {
+    display: grid;
+    grid-template-columns: minmax(8rem, 1fr) 3fr minmax(8rem, auto);
+    align-items: center;
+    gap: var(--pf-t--global--spacer--md);
+    padding-block: var(--pf-t--global--spacer--xs);
+
+    > a {
+        overflow-wrap: anywhere;
+    }
+}
+
+.top-cpu-vcpus {
+    color: var(--pf-t--global--text--color--subtle);
+    text-align: end;
+}

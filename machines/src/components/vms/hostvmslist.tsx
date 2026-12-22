@@ -16,6 +16,7 @@ import { Toolbar, ToolbarContent, ToolbarItem } from "@patternfly/react-core/dis
 import { Select, SelectList, SelectOption } from "@patternfly/react-core/dist/esm/components/Select";
 import { MenuToggle, MenuToggleElement } from "@patternfly/react-core/dist/esm/components/MenuToggle";
 import { Page, PageSection } from "@patternfly/react-core/dist/esm/components/Page";
+import { SortByDirection, type ThProps } from '@patternfly/react-table';
 import { WithDialogs } from 'dialogs.jsx';
 
 import { Progress, ProgressVariant } from "@patternfly/react-core/dist/esm/components/Progress";
@@ -31,6 +32,7 @@ import { StateIcon } from '../common/stateIcon.jsx';
 import { VmNeedsShutdown } from '../common/needsShutdown.jsx';
 import { VmUsesSpice } from '../vm/usesSpice.jsx';
 import { AggregateStatusCards } from "../aggregateStatusCards.jsx";
+import { TopCpuCard } from "./topCpuCard.jsx";
 import { appState } from "../../state";
 import { ensureUsagePolling } from '../../libvirtApi/common';
 import { useOn, usePageLocation } from "hooks";
@@ -172,6 +174,19 @@ const CreateVmDialogOpener = () => {
     );
 };
 
+type SortKey = "name" | "cpu" | "memory";
+
+// These return the same ratio that the respective column shows; VMs without a value sort last
+function cpuSortValue(vm: VM | UIVM): number {
+    return vm.isUi || vm.state != "running" ? -1 : (vm.cpuUsage || 0);
+}
+
+function memorySortValue(vm: VM | UIVM): number {
+    return vm.isUi || vm.state != "running" || vm.memoryUsed === undefined || !vm.currentMemory
+        ? -1
+        : vm.memoryUsed / vm.currentMemory;
+}
+
 /**
  * List of all VMs defined on this host
  */
@@ -208,12 +223,40 @@ export const HostVmsList = ({
     const [statusSelected, setStatusSelected] = useState<StateFilter>({ value: _("All") });
     const [currentTextFilter, setCurrentTextFilter] = useState("");
     const [statusIsExpanded, setStatusIsExpanded] = useState(false);
+    const [sortKey, setSortKey] = useState<SortKey>("name");
+    const [sortDirection, setSortDirection] = useState<SortByDirection>(SortByDirection.asc);
     const combinedVms = [...vms, ...dummyVmsFilter(vms, uivms)];
     const combinedVmsFiltered = combinedVms
             // searching VM should be case insensitive
             .filter(vm => vm.name && vm.name.toUpperCase().indexOf(currentTextFilter.toUpperCase()) != -1 && (!statusSelected.apiState || (!vm.isUi && statusSelected.apiState == vm.state)));
 
-    const sortFunction = (vmA: VM | UIVM, vmB: VM | UIVM) => vmA.name.localeCompare(vmB.name);
+    const sortFunction = (vmA: VM | UIVM, vmB: VM | UIVM) => {
+        const byName = vmA.name.localeCompare(vmB.name);
+        const direction = sortDirection === SortByDirection.asc ? 1 : -1;
+
+        // The usage columns can disappear while they are being sorted by
+        if (showUsage && sortKey === "cpu")
+            return direction * (cpuSortValue(vmA) - cpuSortValue(vmB)) || byName;
+        if (showUsage && sortKey === "memory")
+            return direction * (memorySortValue(vmA) - memorySortValue(vmB)) || byName;
+        return (sortKey === "name" ? direction : 1) * byName;
+    };
+
+    const sortableColumn = (key: SortKey, columnIndex: number): Pick<ThProps, "sort"> => ({
+        sort: {
+            columnIndex,
+            sortBy: {
+                ...(sortKey === key ? { index: columnIndex } : {}),
+                direction: sortDirection,
+                // the interesting VMs are the ones with high usage
+                defaultDirection: key === "name" ? "asc" : "desc",
+            },
+            onSort: (_event, _index, direction) => {
+                setSortKey(key);
+                setSortDirection(direction as SortByDirection);
+            },
+        },
+    });
 
     let domainStates: string[] = DOMAINSTATE.filter(state => vms.some(vm => vm.state === state));
     const prioritySorting: Record<string, number | undefined> = { // Put running, shut off and divider at top of the list. The lower the value, the bigger priority it has
@@ -285,8 +328,8 @@ export const HostVmsList = ({
     const usageColumns: ListingTableColumnProps[] =
           showUsage
               ? [
-                  { title: _("CPU"), props: { width: 15 } },
-                  { title: _("Memory"), props: { width: 15 } },
+                  { title: _("CPU"), props: { width: 15, ...sortableColumn("cpu", 3) } },
+                  { title: _("Memory"), props: { width: 15, ...sortableColumn("memory", 4) } },
               ]
               : [];
 
@@ -297,6 +340,7 @@ export const HostVmsList = ({
                 <PageSection hasBodyWrapper={false}>
                     <Gallery className="ct-cards-grid" hasGutter>
                         <AggregateStatusCards networks={networks} storagePools={storagePools} />
+                        {showUsage && <TopCpuCard vms={vms} />}
                         <Card isPlain id='virtual-machines-listing'>
                             <CardHeader actions={{ actions: toolBar }}>
                                 <CardTitle component="h2">{_("Virtual machines")}</CardTitle>
@@ -304,7 +348,7 @@ export const HostVmsList = ({
                             <ListingTable aria-label={_("Virtual machines")}
                                 variant='compact'
                                 columns={[
-                                    { title: _("Name"), header: true, props: { width: 20 } },
+                                    { title: _("Name"), header: true, props: { width: 20, ...sortableColumn("name", 0) } },
                                     { title: _("Connection"), props: { width: 20 } },
                                     { title: _("State"), props: { width: 15 } },
                                     ...usageColumns,

@@ -23,7 +23,7 @@ interface VmsConfig {
 
 export const VMS_CONFIG: VmsConfig = {
     DefaultRefreshInterval: 10000, // in ms
-    MaxPolledVMs: 20, // When more than this number of machines are listed on the overview, no usage polling will be done. This avoids excessive traffic.
+    MaxPolledVMs: 100, // When more than this number of machines are listed on the overview, no usage polling will be done. This avoids excessive traffic.
     DummyVmsWaitInterval: 10 * 60 * 1000, // show dummy vms for max 10 minutes; to let virt-install do work before getting vm from virsh
     WaitForRetryInstallVm: 3 * 1000, // wait for vm to recover in the ui after failed install to show the error
     StorageMigrationSupported: true,

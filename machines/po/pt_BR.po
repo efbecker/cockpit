@@ -1,0 +1,272 @@
+# Brazilian Portuguese translation of the virtual machines overview.
+# Upstream has no pt_BR translation; strings missing here show up in English.
+msgid ""
+msgstr ""
+"Project-Id-Version: cockpit-machines\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 12:50+0000\n"
+"PO-Revision-Date: 2026-12-22 12:00+0000\n"
+"Language-Team: Portuguese (Brazil)\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+
+#: src/components/vms/topCpuCard.tsx:56
+msgid "Virtual machines using the most CPU"
+msgstr "Máquinas virtuais que mais consomem CPU"
+
+#: src/components/vms/topCpuCard.tsx:58
+msgid "Share of the host's $0 CPU"
+msgid_plural "Share of the host's $0 CPUs"
+msgstr[0] "Parcela da $0 CPU do host"
+msgstr[1] "Parcela das $0 CPUs do host"
+
+#: src/components/vms/topCpuCard.tsx:63
+msgid "Measuring CPU usage..."
+msgstr "Medindo o uso de CPU..."
+
+#: src/components/vms/topCpuCard.tsx:76
+msgid "CPU usage of $0"
+msgstr "Uso de CPU de $0"
+
+#: src/components/vms/topCpuCard.tsx:82
+msgid "$0 of $1 vCPU"
+msgid_plural "$0 of $1 vCPUs"
+msgstr[0] "$0 de $1 vCPU"
+msgstr[1] "$0 de $1 vCPUs"
+
+#: src/components/vms/hostvmslist.tsx:62
+msgid "Downloading: $0%"
+msgstr "Baixando: $0%"
+
+#: src/components/vms/hostvmslist.tsx:64
+msgid "Creating VM"
+msgstr "Criando VM"
+
+#: src/components/vms/hostvmslist.tsx:88 src/components/vms/hostvmslist.tsx:331
+#: src/components/common/needsShutdown.tsx:206
+#: src/components/vm/overview/vmOverviewCard.tsx:178
+#: src/components/vm/vmUsageCard.tsx:52
+msgid "CPU"
+msgstr "CPU"
+
+#: src/components/vms/hostvmslist.tsx:106
+#: src/components/vms/hostvmslist.tsx:332
+#: src/components/vm/overview/vmOverviewCard.tsx:173
+#: src/components/vm/vmUsageCard.tsx:44
+#: src/components/create-vm-dialog/details.tsx:761
+msgid "Memory"
+msgstr "Memória"
+
+#: src/components/vms/hostvmslist.tsx:223
+#: src/components/vms/hostvmslist.tsx:269
+msgid "All"
+msgstr "Todos"
+
+#: src/components/vms/hostvmslist.tsx:292
+msgid "Filter by name"
+msgstr "Filtrar por nome"
+
+#: src/components/vms/hostvmslist.tsx:296
+#: src/components/vms/hostvmslist.tsx:353
+#: src/components/networks/networkList.tsx:63
+#: src/components/storagePools/storagePoolList.tsx:64
+#: src/components/vm/overview/vmOverviewCard.tsx:163
+#: src/components/vm/nics/vmNicsCard.tsx:586
+msgid "State"
+msgstr "Estado"
+
+#: src/components/vms/hostvmslist.tsx:346
+#: src/components/vms/hostvmslist.tsx:348
+#: src/components/networks/networkList.tsx:44
+#: src/components/storagePools/storagePoolList.tsx:46
+#: src/components/vm/vmDetailsPage.tsx:249 src/manifest.json:0
+msgid "Virtual machines"
+msgstr "Máquinas virtuais"
+
+#: src/components/vms/hostvmslist.tsx:351
+#: src/components/networks/createNetworkDialog.tsx:172
+#: src/components/networks/networkList.tsx:59
+#: src/components/storagePools/storagePoolVolumesTab.tsx:77
+#: src/components/storagePools/createStoragePoolDialog.tsx:58
+#: src/components/storagePools/storagePoolList.tsx:61
+#: src/components/storagePools/storageVolumeCreateBody.tsx:113
+#: src/components/vm/snapshots/vmSnapshotsCard.tsx:113
+#: src/components/vm/snapshots/vmSnapshotsCreateModal.tsx:57
+#: src/components/vm/vmCloneDialog.tsx:92
+#: src/components/create-vm-dialog/createVmDialog.tsx:245
+msgid "Name"
+msgstr "Nome"
+
+#: src/components/vms/hostvmslist.tsx:352
+#: src/components/networks/createNetworkDialog.tsx:34
+#: src/components/networks/networkList.tsx:61
+#: src/components/common/machinesConnectionSelector.tsx:46
+#: src/components/storagePools/storagePoolList.tsx:63
+#: src/components/vm/overview/vmOverviewCard.tsx:158
+msgid "Connection"
+msgstr "Conexão"
+
+#: src/components/vms/hostvmslist.tsx:355
+#: src/components/networks/networkList.tsx:64
+#: src/components/storagePools/storagePoolList.tsx:65
+#: src/components/vm/nics/vmNicsCard.tsx:593
+#: src/components/vm/disks/vmDisksCard.tsx:162
+#: src/components/vm/snapshots/vmSnapshotsCard.tsx:185
+msgid "Actions"
+msgstr "Ações"
+
+#: src/components/vms/hostvmslist.tsx:357
+msgid "No VM is running or defined on this host"
+msgstr "Nenhuma VM em execução ou definida neste host"
+
+#: src/components/networks/createNetworkDialog.tsx:548
+#: src/components/networks/networkOverviewTab.tsx:271
+#: src/components/common/deleteResource.tsx:116
+#: src/components/storagePools/createStoragePoolDialog.tsx:512
+#: src/components/storagePools/storagePoolDelete.tsx:207
+#: src/components/vm/overview/watchdog.tsx:228
+#: src/components/vm/overview/firmware.tsx:107
+#: src/components/vm/overview/memoryModal.tsx:195
+#: src/components/vm/overview/bootOrder.tsx:353
+#: src/components/vm/overview/vsock.tsx:272
+#: src/components/vm/overview/cpuModal.tsx:341
+#: src/components/vm/hostdevs/hostDevAdd.tsx:266
+#: src/components/vm/deleteDialog.tsx:216
+#: src/components/vm/disks/mediaEject.tsx:116
+#: src/components/vm/snapshots/vmSnapshotsRevertModal.tsx:127
+#: src/components/vm/snapshots/vmSnapshotsCreateModal.tsx:340
+#: src/components/vm/confirmDialog.tsx:66
+#: src/components/vm/vmCloneDialog.tsx:111
+#: src/components/vm/filesystems/vmFilesystemsCard.tsx:248
+#: src/components/vm/vmRenameDialog.tsx:96
+#: src/components/vm/vmMigrateDialog.tsx:227
+#: src/components/vm/vmEditDescriptionDialog.tsx:81
+#: src/components/vm/vmReplaceSpiceDialog.tsx:165
+#: src/components/create-vm-dialog/createVmDialog.tsx:347
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/components/networks/network.tsx:126
+#: src/components/networks/network.tsx:129
+#: src/components/common/deleteResource.tsx:104
+#: src/components/common/deleteResource.tsx:164
+#: src/components/common/deleteResource.tsx:175
+#: src/components/storagePools/storagePoolDelete.tsx:204
+#: src/components/storagePools/storagePoolDelete.tsx:234
+#: src/components/storagePools/storagePoolDelete.tsx:244
+#: src/components/vm/deleteDialog.tsx:213 src/components/vm/vmActions.tsx:475
+#: src/components/vm/vmActions.tsx:483
+msgid "Delete"
+msgstr "Excluir"
+
+#: src/components/aggregateStatusCards.tsx:34
+msgid "$0 Storage pool"
+msgid_plural "$0 Storage pools"
+msgstr[0] "$0 pool de armazenamento"
+msgstr[1] "$0 pools de armazenamento"
+
+#: src/components/aggregateStatusCards.tsx:56
+msgid "$0 Network"
+msgid_plural "$0 Networks"
+msgstr[0] "$0 rede"
+msgstr[1] "$0 redes"
+
+#: src/components/vm/overview/watchdog.tsx:167
+#: src/components/vm/overview/firmware.tsx:104
+#: src/components/vm/overview/memoryModal.tsx:192
+#: src/components/vm/overview/bootOrder.tsx:350
+#: src/components/vm/overview/vsock.tsx:223
+#: src/components/vm/consoles/vnc.tsx:167
+#: src/components/vm/nics/nicEdit.tsx:230
+#: src/components/vm/disks/diskEdit.tsx:238
+#: src/components/vm/vmEditDescriptionDialog.tsx:78
+msgid "Save"
+msgstr "Salvar"
+
+#: src/components/vm/overview/vmOverviewCard.tsx:140
+#: src/components/vm/vmUsageCard.tsx:35
+msgid "$0 vCPU"
+msgid_plural "$0 vCPUs"
+msgstr[0] "$0 vCPU"
+msgstr[1] "$0 vCPUs"
+
+#: src/components/vm/vmCloneDialog.tsx:108 src/components/vm/vmActions.tsx:392
+msgid "Clone"
+msgstr "Clonar"
+
+#: src/components/vm/vmRenameDialog.tsx:93 src/components/vm/vmActions.tsx:439
+msgid "Rename"
+msgstr "Renomear"
+
+#: src/components/vm/vmActions.tsx:200 src/helpers.ts:264
+msgid "Pause"
+msgstr "Pausar"
+
+#: src/components/vm/vmActions.tsx:211
+msgid "Resume"
+msgstr "Retomar"
+
+#: src/components/vm/vmActions.tsx:234 src/components/vm/vmActions.tsx:245
+#: src/components/vm/vmActions.tsx:260 src/components/vm/vmActions.tsx:265
+msgid "Shut down"
+msgstr "Encerrar"
+
+#: src/components/vm/vmActions.tsx:240 src/components/vm/vmActions.tsx:324
+#: src/components/vm/vmActions.tsx:329
+msgid "Reboot"
+msgstr "Reiniciar"
+
+#: src/components/vm/vmActions.tsx:280 src/components/vm/vmActions.tsx:285
+msgid "Force shut down"
+msgstr "Forçar encerramento"
+
+#: src/components/vm/vmActions.tsx:344 src/components/vm/vmActions.tsx:349
+msgid "Force reboot"
+msgstr "Forçar reinício"
+
+#: src/components/vm/vmActions.tsx:364
+msgid "Run"
+msgstr "Executar"
+
+#: src/components/create-vm-dialog/createVmDialog.tsx:378
+msgid "Create VM"
+msgstr "Criar VM"
+
+#: src/components/create-vm-dialog/createVmDialog.tsx:378
+msgid "Import VM"
+msgstr "Importar VM"
+
+#: src/helpers.ts:201
+msgid "System"
+msgstr "Sistema"
+
+#: src/helpers.ts:205
+msgid "Running"
+msgstr "Executando"
+
+#: src/helpers.ts:206
+msgid "Idle"
+msgstr "Ociosa"
+
+#: src/helpers.ts:207
+msgid "Paused"
+msgstr "Pausada"
+
+#: src/helpers.ts:209
+msgid "Shut off"
+msgstr "Desligada"
+
+#: src/helpers.ts:210
+msgid "Crashed"
+msgstr "Falhou"
+
+#: src/app.tsx:160
+msgid "Loading resources"
+msgstr "Carregando recursos"
+
+#: src/app.tsx:221 src/app.tsx:233
+msgid "Go to VMs list"
+msgstr "Ir para a lista de VMs"
