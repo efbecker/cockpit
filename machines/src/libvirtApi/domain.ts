@@ -1032,17 +1032,20 @@ export function domainMigrateToUri({
     connectionName,
     objPath,
     destUri,
+    migrateUri,
     storage,
     temporary
 } : {
     connectionName: ConnectionName,
     objPath: string,
     destUri: string,
+    migrateUri?: string | undefined, // where to send the VM's memory; by default, the destination decides
     storage: string,
     temporary: boolean,
 }): Promise<void> {
     // direct migration is not supported by QEMU, so it's opposite, the P2P migration should always be used
-    let flags = Enum.VIR_MIGRATE_PEER2PEER | Enum.VIR_MIGRATE_LIVE;
+    // Slow down VMs which change their memory faster than it can be sent, or else these never finish
+    let flags = Enum.VIR_MIGRATE_PEER2PEER | Enum.VIR_MIGRATE_LIVE | Enum.VIR_MIGRATE_AUTO_CONVERGE;
 
     if (!temporary)
         flags = flags | Enum.VIR_MIGRATE_PERSIST_DEST;
@@ -1053,7 +1056,39 @@ export function domainMigrateToUri({
     if (!temporary)
         flags = flags | Enum.VIR_MIGRATE_UNDEFINE_SOURCE;
 
-    return call(connectionName, objPath, 'org.libvirt.Domain', 'MigrateToURI3', [destUri, {}, flags], { type: 'sa{sv}u' });
+    const params = migrateUri ? { migrate_uri: cockpit.variant("s", migrateUri) } : {};
+
+    return call(connectionName, objPath, 'org.libvirt.Domain', 'MigrateToURI3', [destUri, params, flags], { type: 'sa{sv}u' });
+}
+
+export interface MigrationProgress {
+    elapsed: number, // in ms
+    total: number, // in bytes
+    remaining: number, // in bytes
+}
+
+/* Returns null when nothing is going on yet */
+export async function domainGetMigrationProgress({
+    connectionName,
+    objPath,
+} : {
+    connectionName: ConnectionName,
+    objPath: string,
+}): Promise<MigrationProgress | null> {
+    // https://libvirt.org/html/libvirt-libvirt-domain.html#virDomainJobInfo
+    const [[type, elapsed, , total, , remaining]] = await call<[number[]]>(
+        connectionName, objPath, 'org.libvirt.Domain', 'GetJobInfo', [], { timeout, type: '' });
+    return type !== 0 && total > 0 ? { elapsed, total, remaining } : null;
+}
+
+export function domainAbortJob({
+    connectionName,
+    objPath,
+} : {
+    connectionName: ConnectionName,
+    objPath: string,
+}): Promise<void> {
+    return call(connectionName, objPath, 'org.libvirt.Domain', 'AbortJob', [], { timeout, type: '' });
 }
 
 export function domainRename({

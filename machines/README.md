@@ -10,6 +10,22 @@ This is the [Cockpit](https://cockpit-project.org/) user interface for virtual m
   for creating and modifying machine definitions; both part of the
   [virt-manager](https://virt-manager.org/) project
 
+## Live migration in a cluster
+
+The "Cluster" page collects the hosts that VMs can be migrated between. Each host only has to be added
+once, on any of them; Cockpit then lets all hosts log into each other as root with SSH keys, and copies the
+list to all of them. The "Migrate" dialog shows these hosts with their free CPU and memory, and explains why
+a VM can't run on some. What this needs:
+
+- Disks on storage that all hosts share under the same path or name, like NFS, Ceph, or iSCSI
+- Compatible CPUs, and networks or bridges with the same names
+- Different host names, an SSH server on each host, and root logins with keys (`PermitRootLogin
+  prohibit-password`, the default)
+- Open TCP ports 49152 to 49215 between the hosts. The memory of VMs is sent through these without
+  encryption, so use a trusted network.
+
+The state is in `/etc/cockpit/machines-cluster/`, see [cluster.py](./src/scripts/cluster.py).
+
 # Development dependencies
 
 On Debian/Ubuntu:

@@ -90,6 +90,7 @@ export const Enum = {
     VIR_MIGRATE_UNDEFINE_SOURCE: 16,
     VIR_MIGRATE_NON_SHARED_DISK: 64,
     VIR_MIGRATE_OFFLINE: 1024,
+    VIR_MIGRATE_AUTO_CONVERGE: 8192,
 };
 
 /* Utilities for accessing DBus variants.  These throw errors when the

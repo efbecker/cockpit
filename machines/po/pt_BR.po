@@ -270,3 +270,507 @@ msgstr "Carregando recursos"
 #: src/app.tsx:221 src/app.tsx:233
 msgid "Go to VMs list"
 msgstr "Ir para a lista de VMs"
+
+#: src/components/networks/networkOverviewTab.tsx:68
+#: src/components/vm/overview/watchdog.tsx:225
+#: src/components/vm/overview/vsock.tsx:269
+#: src/components/vm/hostdevs/hostDevCard.tsx:256
+#: src/components/vm/hostdevs/hostDevCard.tsx:262
+#: src/components/vm/nics/vmNicsCard.tsx:652
+#: src/components/vm/nics/vmNicsCard.tsx:667
+#: src/components/vm/disks/vmDiskColumns.tsx:169
+#: src/components/vm/disks/vmDiskColumns.tsx:247
+#: src/components/vm/filesystems/vmFilesystemsCard.tsx:52
+#: src/components/vm/filesystems/vmFilesystemsCard.tsx:61
+#: src/components/cluster/clusterPage.tsx:67
+#: src/components/cluster/clusterPage.tsx:82
+msgid "Remove"
+msgstr "Remover"
+
+#: src/components/networks/networkOverviewTab.tsx:140
+#: src/components/networks/networkOverviewTab.tsx:160
+#: src/components/vm/nics/vmNicsCard.tsx:183
+#: src/components/cluster/addHostDialog.tsx:85
+msgid "Address"
+msgstr "Endereço"
+
+#: src/components/storagePools/createStoragePoolDialog.tsx:154
+#: src/components/storagePools/storagePoolOverviewTab.tsx:23
+#: src/components/vm/overview/bootOrder.tsx:110
+#: src/components/vm/disks/vmDiskColumns.tsx:44
+#: src/components/vm/vmMigrateDialog.tsx:108
+#: src/components/vm/vmMigrateDialog.tsx:130
+#: src/components/cluster/clusterPage.tsx:126
+msgid "Host"
+msgstr "Host"
+
+#: src/components/aggregateStatusCards.tsx:50
+msgid "Cluster with $0 host"
+msgid_plural "Cluster with $0 hosts"
+msgstr[0] "Cluster com $0 host"
+msgstr[1] "Cluster com $0 hosts"
+
+#: src/components/aggregateStatusCards.tsx:51
+#: src/components/cluster/clusterPage.tsx:112
+#: src/components/cluster/clusterPage.tsx:121
+#: src/components/cluster/clusterPage.tsx:123
+msgid "Cluster"
+msgstr "Cluster"
+
+#: src/components/vm/consoles/vnc.tsx:159
+#: src/components/cluster/addHostDialog.tsx:126
+msgid "Password"
+msgstr "Senha"
+
+#: src/components/vm/consoles/common.tsx:110
+#: src/components/cluster/addHostDialog.tsx:143
+msgid "Copy to clipboard"
+msgstr "Copiar para a área de transferência"
+
+#: src/components/vm/vmMigrateDialog.tsx:62
+#: src/components/cluster/clusterPage.tsx:34
+msgid "Checking"
+msgstr "Verificando"
+
+#: src/components/vm/vmMigrateDialog.tsx:64
+msgid "Available"
+msgstr "Disponível"
+
+#: src/components/vm/vmMigrateDialog.tsx:84
+msgid "Loading"
+msgstr "Carregando"
+
+#: src/components/vm/vmMigrateDialog.tsx:90
+msgid "There are no other hosts in the cluster yet."
+msgstr "Ainda não há outros hosts no cluster."
+
+#: src/components/vm/vmMigrateDialog.tsx:91
+msgid "Add hosts"
+msgstr "Adicionar hosts"
+
+#: src/components/vm/vmMigrateDialog.tsx:100
+msgid "This VM cannot be migrated"
+msgstr "Esta VM não pode ser migrada"
+
+#: src/components/vm/vmMigrateDialog.tsx:104
+#: src/components/vm/vmMigrateDialog.tsx:386
+msgid "Destination"
+msgstr "Destino"
+
+#: src/components/vm/vmMigrateDialog.tsx:107
+msgid "Select"
+msgstr "Selecionar"
+
+#: src/components/vm/vmMigrateDialog.tsx:168
+msgid "Migrating $0 to $1"
+msgstr "Migrando $0 para $1"
+
+#: src/components/vm/vmMigrateDialog.tsx:173
+msgid "$0 of $1 remaining, $2 seconds elapsed"
+msgstr "Restam $0 de $1, $2 segundos decorridos"
+
+#: src/components/vm/vmMigrateDialog.tsx:177
+msgid "Preparing the destination..."
+msgstr "Preparando o destino..."
+
+#: src/components/vm/vmMigrateDialog.tsx:191
+msgid "Destination URI"
+msgstr "URI de destino"
+
+#: src/components/vm/vmMigrateDialog.tsx:195
+#: src/components/cluster/addHostDialog.tsx:88
+msgid "Example, $0"
+msgstr "Exemplo: $0"
+
+#: src/components/vm/vmMigrateDialog.tsx:212
+msgid "Duration"
+msgstr "Duração"
+
+#: src/components/vm/vmMigrateDialog.tsx:219
+msgid "Permanent (default)"
+msgstr "Permanente (padrão)"
+
+#: src/components/vm/vmMigrateDialog.tsx:220
+msgid "The migrated VM configuration is removed from the source host. The destination host is considered the new home of the VM."
+msgstr "A configuração da VM migrada é removida do host de origem. O host de destino passa a ser a nova casa da VM."
+
+#: src/components/vm/vmMigrateDialog.tsx:223
+msgid "Temporary"
+msgstr "Temporária"
+
+#: src/components/vm/vmMigrateDialog.tsx:224
+msgid "A copy of the VM will run on the destination and will disappear when it is shut off. Meanwhile, the origin host keeps its copy of the VM configuration."
+msgstr "Uma cópia da VM é executada no destino e desaparece quando for desligada. Enquanto isso, o host de origem mantém a sua cópia da configuração da VM."
+
+#: src/components/vm/vmMigrateDialog.tsx:231
+msgid "Temporary migration"
+msgstr "Migração temporária"
+
+#: src/components/vm/vmMigrateDialog.tsx:248
+#: src/components/create-vm-dialog/details.tsx:902
+msgid "Storage"
+msgstr "Armazenamento"
+
+#: src/components/vm/vmMigrateDialog.tsx:255
+msgid "Shared storage"
+msgstr "Armazenamento compartilhado"
+
+#: src/components/vm/vmMigrateDialog.tsx:256
+msgid "Use the same location on both the origin and destination hosts for your storage. This can be a shared storage pool, NFS, or any other method of sharing storage."
+msgstr "Use o mesmo local de armazenamento nos hosts de origem e de destino. Pode ser um pool compartilhado, NFS ou qualquer outra forma de compartilhar armazenamento."
+
+#: src/components/vm/vmMigrateDialog.tsx:259
+#: src/components/vm/vmMigrateDialog.tsx:272
+msgid "Copy storage"
+msgstr "Copiar armazenamento"
+
+#: src/components/vm/vmMigrateDialog.tsx:260
+msgid "Full disk images and the domain's memory will be migrated. Only non-shared, writable disk images will be transferred. Unused storage will remain on the origin after migration."
+msgstr "As imagens de disco completas e a memória da VM são migradas. Só são transferidas as imagens graváveis e não compartilhadas. O armazenamento sem uso permanece na origem após a migração."
+
+#: src/components/vm/vmMigrateDialog.tsx:267
+msgid "Storage is at a shared location"
+msgstr "O armazenamento está em um local compartilhado"
+
+#: src/components/vm/vmMigrateDialog.tsx:315
+msgid "Destination URI must not be empty"
+msgstr "A URI de destino não pode ficar vazia"
+
+#: src/components/vm/vmMigrateDialog.tsx:343
+msgid "$0 is now running on $1"
+msgstr "$0 agora está em execução em $1"
+
+#: src/components/vm/vmMigrateDialog.tsx:358
+msgid "Migration failed"
+msgstr "A migração falhou"
+
+#: src/components/vm/vmMigrateDialog.tsx:388
+msgid "Host in the cluster"
+msgstr "Host do cluster"
+
+#: src/components/vm/vmMigrateDialog.tsx:392
+msgid "Other host"
+msgstr "Outro host"
+
+#: src/components/vm/vmMigrateDialog.tsx:418
+msgid "Do not run this VM on the origin and destination hosts at the same time."
+msgstr "Não execute esta VM nos hosts de origem e de destino ao mesmo tempo."
+
+#: src/components/vm/vmMigrateDialog.tsx:420
+msgid "All VM activity, including storage, will be temporary. This will result in data loss on the destination host."
+msgstr "Toda a atividade da VM, inclusive o armazenamento, será temporária. Isso causará perda de dados no host de destino."
+
+#: src/components/vm/vmMigrateDialog.tsx:431
+#: src/components/vm/vmActions.tsx:415
+msgid "Migrate"
+msgstr "Migrar"
+
+#: src/components/vm/vmMigrateDialog.tsx:434
+msgid "Cancel migration"
+msgstr "Cancelar migração"
+
+#: src/components/vm/vmMigrateDialog.tsx:442
+msgid "Migrate VM to another host"
+msgstr "Migrar VM para outro host"
+
+#: src/components/vm/vmMigrateDialog.tsx:443
+msgid "Storage volumes must be shared between this host and the destination host."
+msgstr "Os volumes de armazenamento precisam ser compartilhados entre este host e o de destino."
+
+#: src/components/cluster/clusterUtils.tsx:21
+msgid "It uses devices of this host. Remove them from the VM first."
+msgstr "Ela usa dispositivos deste host. Remova-os da VM primeiro."
+
+#: src/components/cluster/clusterUtils.tsx:23
+msgid "It has snapshots, and libvirt cannot migrate these. Delete them first."
+msgstr "Ela tem snapshots, que o libvirt não consegue migrar. Exclua-os primeiro."
+
+#: src/components/cluster/clusterUtils.tsx:25
+msgid "Disk $0 is only on this host. Move it to storage that all hosts share, like NFS, Ceph, or iSCSI."
+msgstr "O disco $0 está só neste host. Mova-o para um armazenamento compartilhado por todos os hosts, como NFS, Ceph ou iSCSI."
+
+#: src/components/cluster/clusterUtils.tsx:28
+msgid "The virtualization service (libvirt) is not running"
+msgstr "O serviço de virtualização (libvirt) não está em execução"
+
+#: src/components/cluster/clusterUtils.tsx:30
+msgid "Hardware virtualization (KVM) is not available"
+msgstr "A virtualização por hardware (KVM) não está disponível"
+
+#: src/components/cluster/clusterUtils.tsx:32
+msgid "QEMU does not support the machine type $0"
+msgstr "O QEMU não oferece suporte ao tipo de máquina $0"
+
+#: src/components/cluster/clusterUtils.tsx:34
+msgid "The CPU is not compatible"
+msgstr "A CPU não é compatível"
+
+#: src/components/cluster/clusterUtils.tsx:36
+msgid "Not enough free memory"
+msgstr "Não há memória livre suficiente"
+
+#: src/components/cluster/clusterUtils.tsx:38
+msgid "Network $0 is not active"
+msgstr "A rede $0 não está ativa"
+
+#: src/components/cluster/clusterUtils.tsx:40
+msgid "Bridge $0 does not exist"
+msgstr "A bridge $0 não existe"
+
+#: src/components/cluster/clusterUtils.tsx:42
+msgid "Network interface $0 does not exist"
+msgstr "A interface de rede $0 não existe"
+
+#: src/components/cluster/clusterUtils.tsx:44
+msgid "Disk $0 is not available. Its storage may not be mounted or active."
+msgstr "O disco $0 não está disponível. O armazenamento dele pode não estar montado ou ativo."
+
+#: src/components/cluster/clusterUtils.tsx:46
+msgid "$0 exists, but is not the same disk"
+msgstr "$0 existe, mas não é o mesmo disco"
+
+#: src/components/cluster/clusterUtils.tsx:48
+msgid "CD/DVD image $0 is not available. Eject it to migrate."
+msgstr "A imagem de CD/DVD $0 não está disponível. Ejete-a para migrar."
+
+#: src/components/cluster/clusterUtils.tsx:50
+msgid "Storage pool $0 is not active"
+msgstr "O pool de armazenamento $0 não está ativo"
+
+#: src/components/cluster/clusterUtils.tsx:52
+msgid "QEMU has no support for $0 storage. Install the qemu-block-extra package."
+msgstr "O QEMU não tem suporte a armazenamento $0. Instale o pacote qemu-block-extra."
+
+#: src/components/cluster/clusterUtils.tsx:54
+msgid "The libvirt secret for disk $0 is not defined"
+msgstr "O segredo do libvirt para o disco $0 não está definido"
+
+#: src/components/cluster/clusterUtils.tsx:56
+msgid "Cannot connect to the storage at $0"
+msgstr "Não é possível conectar ao armazenamento em $0"
+
+#: src/components/cluster/clusterUtils.tsx:58
+msgid "There is another VM with the same name"
+msgstr "Há outra VM com o mesmo nome"
+
+#: src/components/cluster/clusterUtils.tsx:60
+msgid "This VM is already running there"
+msgstr "Esta VM já está em execução lá"
+
+#: src/components/cluster/clusterUtils.tsx:62
+msgid "It has the same host name as this host, $0. Each host needs its own."
+msgstr "Ele tem o mesmo nome deste host, $0. Cada host precisa de um nome próprio."
+
+#: src/components/cluster/clusterUtils.tsx:64
+msgid "It has the same libvirt host UUID as this host. Set host_uuid in libvirtd.conf."
+msgstr "Ele tem o mesmo UUID de host do libvirt que este host. Defina host_uuid em libvirtd.conf."
+
+#: src/components/cluster/clusterUtils.tsx:66
+msgid "Cannot connect to port $0. Open TCP ports 49152 to 49215 in the firewall."
+msgstr "Não é possível conectar à porta $0. Libere as portas TCP 49152 a 49215 no firewall."
+
+#: src/components/cluster/clusterUtils.tsx:76
+msgid "Cannot connect through SSH"
+msgstr "Não é possível conectar por SSH"
+
+#: src/components/cluster/clusterUtils.tsx:78
+msgid "The host rejected the SSH login"
+msgstr "O host recusou o login por SSH"
+
+#: src/components/cluster/clusterUtils.tsx:80
+msgid "The SSH host key has changed. If that is expected, remove the host from the cluster and add it again."
+msgstr "A chave SSH do host mudou. Se isso era esperado, remova o host do cluster e adicione-o de novo."
+
+#: src/components/cluster/clusterUtils.tsx:82
+msgid "This user cannot become administrator with sudo"
+msgstr "Este usuário não pode se tornar administrador com sudo"
+
+#: src/components/cluster/clusterUtils.tsx:84
+msgid "The host could not run the necessary commands"
+msgstr "O host não conseguiu executar os comandos necessários"
+
+#: src/components/cluster/clusterUtils.tsx:86
+msgid "Invalid address"
+msgstr "Endereço inválido"
+
+#: src/components/cluster/clusterUtils.tsx:88
+msgid "This is not an address of this host"
+msgstr "Este não é um endereço deste host"
+
+#: src/components/cluster/clusterUtils.tsx:90
+msgid "This host has no SSH server on $0. Other hosts need it for migrating VMs here."
+msgstr "Este host não tem um servidor SSH em $0. Os outros hosts precisam dele para migrar VMs para cá."
+
+#: src/components/cluster/clusterUtils.tsx:92
+msgid "This is the host that you are logged into"
+msgstr "Este é o host em que você está conectado"
+
+#: src/components/cluster/clusterUtils.tsx:94
+msgid "This host is already in the cluster as $0"
+msgstr "Este host já está no cluster como $0"
+
+#: src/components/cluster/clusterUtils.tsx:96
+msgid "A host with the name $0 is already in the cluster. libvirt cannot migrate between hosts with the same name, change it first."
+msgstr "Já existe um host com o nome $0 no cluster. O libvirt não migra entre hosts com o mesmo nome, altere-o primeiro."
+
+#: src/components/cluster/clusterUtils.tsx:98
+msgid "This host is already in a cluster with $0. Remove it from there first."
+msgstr "Este host já está em um cluster com $0. Remova-o de lá primeiro."
+
+#: src/components/cluster/clusterUtils.tsx:100
+msgid "The host does not allow root to log in with an SSH key. Set \"PermitRootLogin prohibit-password\" in its SSH server configuration."
+msgstr "O host não permite que o root entre com uma chave SSH. Defina \"PermitRootLogin prohibit-password\" na configuração do servidor SSH dele."
+
+#: src/components/cluster/clusterUtils.tsx:102
+msgid "The new host cannot connect back to this host at $0"
+msgstr "O novo host não consegue se conectar de volta a este host em $0"
+
+#: src/components/cluster/clusterUtils.tsx:104
+msgid "The $0 command is not installed"
+msgstr "O comando $0 não está instalado"
+
+#: src/components/cluster/clusterUtils.tsx:106
+msgid "The VM does not exist any more"
+msgstr "A VM não existe mais"
+
+#: src/components/cluster/clusterUtils.tsx:119
+msgid "Unexpected error"
+msgstr "Erro inesperado"
+
+#: src/components/cluster/clusterUtils.tsx:126
+msgid "Some hosts could not be reached: $0"
+msgstr "Não foi possível alcançar alguns hosts: $0"
+
+#: src/components/cluster/clusterUtils.tsx:127
+msgid "They will learn about the change as soon as they are online and the cluster is shown on any host."
+msgstr "Eles receberão a mudança assim que estiverem online e o cluster for aberto em qualquer host."
+
+#: src/components/cluster/clusterUtils.tsx:146
+msgid "CPU usage"
+msgstr "Uso de CPU"
+
+#: src/components/cluster/clusterUtils.tsx:148
+msgid "$0% of $1 CPU free"
+msgid_plural "$0% of $1 CPUs free"
+msgstr[0] "$0% de $1 CPU livre"
+msgstr[1] "$0% de $1 CPUs livres"
+
+#: src/components/cluster/clusterUtils.tsx:153
+msgid "Memory usage"
+msgstr "Uso de memória"
+
+#: src/components/cluster/clusterUtils.tsx:155
+msgid "$0 of $1 free"
+msgstr "$0 de $1 livres"
+
+#: src/components/cluster/clusterPage.tsx:37
+msgid "Online"
+msgstr "Online"
+
+#: src/components/cluster/clusterPage.tsx:60
+msgid "Remove $0 from the cluster?"
+msgstr "Remover $0 do cluster?"
+
+#: src/components/cluster/clusterPage.tsx:63
+msgid "Virtual machines keep running, but can no longer be migrated to or from this host. The other hosts revoke its SSH access."
+msgstr "As máquinas virtuais continuam em execução, mas não podem mais ser migradas de ou para este host. Os outros hosts revogam o acesso SSH dele."
+
+#: src/components/cluster/clusterPage.tsx:93
+msgid "Add host"
+msgstr "Adicionar host"
+
+#: src/components/cluster/clusterPage.tsx:117
+msgid "Administrative access is required to manage the cluster"
+msgstr "É preciso ter acesso administrativo para gerenciar o cluster"
+
+#: src/components/cluster/clusterPage.tsx:129
+msgid "VMs"
+msgstr "VMs"
+
+#: src/components/cluster/clusterPage.tsx:134
+msgid "Loading..."
+msgstr "Carregando..."
+
+#: src/components/cluster/clusterPage.tsx:135
+msgid "Add the other hosts to migrate virtual machines between them without shutting them down. Each host only needs to be added once, from any host."
+msgstr "Adicione os outros hosts para migrar máquinas virtuais entre eles sem desligá-las. Cada host só precisa ser adicionado uma vez, a partir de qualquer host."
+
+#: src/components/cluster/clusterPage.tsx:140
+msgid "this host"
+msgstr "este host"
+
+#: src/components/cluster/addHostDialog.tsx:90
+msgid "Host name or IP address. All hosts of the cluster must be able to reach it."
+msgstr "Nome do host ou endereço IP. Todos os hosts do cluster precisam alcançá-lo."
+
+#: src/components/cluster/addHostDialog.tsx:94
+msgid "SSH port"
+msgstr "Porta SSH"
+
+#: src/components/cluster/addHostDialog.tsx:106
+msgid "SSH host key"
+msgstr "Chave SSH do host"
+
+#: src/components/cluster/addHostDialog.tsx:110
+msgid "To make sure that this is the right host, compare it with the output of $0 there."
+msgstr "Para ter certeza de que é o host certo, compare com a saída de $0 executado nele."
+
+#: src/components/cluster/addHostDialog.tsx:113
+msgid "Authorization"
+msgstr "Autorização"
+
+#: src/components/cluster/addHostDialog.tsx:115
+msgid "Log in with a password"
+msgstr "Entrar com uma senha"
+
+#: src/components/cluster/addHostDialog.tsx:121
+msgid "User"
+msgstr "Usuário"
+
+#: src/components/cluster/addHostDialog.tsx:132
+msgid "Only used once and not saved. Use a user who can run sudo if the host does not allow root to log in with a password through SSH, which is the default in Debian."
+msgstr "Usada só uma vez e não é salva. Informe um usuário com sudo se o host não permitir que o root entre com senha por SSH, que é o padrão no Debian."
+
+#: src/components/cluster/addHostDialog.tsx:137
+msgid "Run a command on the new host"
+msgstr "Executar um comando no novo host"
+
+#: src/components/cluster/addHostDialog.tsx:143
+msgid "Copied"
+msgstr "Copiado"
+
+#: src/components/cluster/addHostDialog.tsx:147
+msgid "Run this as root on the new host, for example in Cockpit's terminal there, and then add the host."
+msgstr "Execute como root no novo host, por exemplo no terminal do Cockpit de lá, e depois adicione o host."
+
+#: src/components/cluster/addHostDialog.tsx:153
+msgid "Address of this host"
+msgstr "Endereço deste host"
+
+#: src/components/cluster/addHostDialog.tsx:156
+msgid "The other hosts use this address for migrating VMs here."
+msgstr "Os outros hosts usam este endereço para migrar VMs para cá."
+
+#: src/components/cluster/addHostDialog.tsx:166
+msgid "Add $0 to the cluster"
+msgstr "Adicionar $0 ao cluster"
+
+#: src/components/cluster/addHostDialog.tsx:166
+msgid "Add host to the cluster"
+msgstr "Adicionar host ao cluster"
+
+#: src/components/cluster/addHostDialog.tsx:167
+msgid "The hosts of a cluster get root access to each other through SSH, which live migration needs."
+msgstr "Os hosts de um cluster ganham acesso root entre si por SSH, o que a migração a quente exige."
+
+#: src/components/cluster/addHostDialog.tsx:179
+msgid "Trust and add host"
+msgstr "Confiar e adicionar host"
+
+#: src/components/cluster/addHostDialog.tsx:179
+msgid "Continue"
+msgstr "Continuar"
+
+#: src/components/cluster/addHostDialog.tsx:181
+msgid "Back"
+msgstr "Voltar"
