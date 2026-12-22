@@ -1,0 +1,76 @@
+[[feature-storaged]]
+= storaged
+
+Cockpit uses https://www.freedesktop.org/wiki/Software/udisks/[`+udisks+`] to
+configure and monitor storage, disks, mounts etc. on the system.
+
+Support for LVM, iSCSI and Btrfs is provided by optional `+udisks+` modules,
+which are often packaged separately in Linux distributions. Cockpit hides these
+features when the corresponding module is not available.
+
+Stratis pools are managed through the D-Bus API of `+stratisd+`, and NFS mounts
+require the NFS client utilities to be installed. If these are missing, Cockpit
+offers to install them on supported distributions.
+
+To inspect storage devices, or to mount and unlock them from the command
+line, use the `+udisksctl+` command:
+
+....
+$ udisksctl status
+$ udisksctl dump
+...
+....
+
+To perform LVM tasks, you may use the various LVM commands, such as
+`+vgcreate+`, `+lvresize+` and so on. Cockpit will detect such changes
+made at the command line.
+
+Cockpit recognizes devices with multiple paths and can start the
+`+multipathd+` service in case it is not running. On the command line,
+you can control multipath features with the `+mpathconf+`,
+`+multipathd+`, and `+multipath+` commands.
+
+To manage iSCSI initiators from the command line, you can use
+`+iscsiadm+` and related tools.
+
+[[feature-storaged-tasks]]
+== Common tasks
+
+Some more complex storage setups require multiple steps to complete and are
+documented below.
+
+[[feature-storaged-lvm-on-luks]]
+=== LVM on LUKS
+
+Cockpit can create an LVM volume group on top of LUKS encrypted devices, so
+that all logical volumes in it are encrypted:
+
+. On the _Storage_ page, select an empty disk or partition and choose
+  _Format_. This erases all data on the device.
+. Set _Type_ to _No filesystem_ and _Encryption_ to either _LUKS1_ or _LUKS2_,
+  and enter a passphrase. After formatting, the device is unlocked and shown as
+  _Unformatted data_. Repeat this for every disk which should be part of the
+  volume group.
+. Back on the _Storage_ page, choose _Create LVM2 volume group_ from the menu
+  and select the encrypted devices. Devices which are locked are not listed
+  and need to be unlocked first.
+. Open the new volume group and choose _Create new logical volume_.
+. Format the logical volume with a filesystem and set a mount point.
+
+[[feature-storaged-raid1]]
+=== RAID 1 on two disks
+
+Cockpit can combine two disks into a software RAID 1 (mirror) device, so that
+the data is still available when one of the disks fails:
+
+. On the _Storage_ page, choose _Create MDRAID device_ from the menu.
+. Enter a name and set _RAID level_ to _RAID 1 (mirror)_.
+. Select both disks and choose _Create_. Only unformatted devices and
+  unpartitioned space are listed, a disk which is already in use has to be
+  formatted with _Type_ set to _No filesystem_ first. This erases all data on
+  the disk.
+. Open the new MDRAID device, format it with a filesystem and set a mount
+  point.
+
+The disks are synchronized in the background after creation, and the device can
+already be used during that time.
