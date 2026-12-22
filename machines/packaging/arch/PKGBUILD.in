@@ -1,0 +1,27 @@
+pkgname=cockpit-machines
+pkgver=VERSION
+pkgrel=1
+pkgdesc='Cockpit UI for virtual machines'
+arch=('any')
+url='https://github.com/cockpit-project/cockpit-machines'
+license=(LGPL-2.1-or-later)
+makedepends=(nodejs esbuild)
+source=("SOURCE" "NODE_CACHE")
+sha256sums=('SKIP' 'SKIP')
+
+prepare() {
+  cd $pkgname
+  ln -sf ../node_modules
+  rm -rf dist runtime-npm-modules.txt metafile.json
+}
+
+build() {
+  cd $pkgname
+  NODE_ENV=production NODE_PATH=/usr/lib/node_modules ./build.js
+}
+
+package() {
+  depends=(cockpit libvirt-dbus virt-install)
+  cd $pkgname
+  make DESTDIR="$pkgdir" install PREFIX=/usr
+}

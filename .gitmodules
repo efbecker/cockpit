@@ -15,3 +15,6 @@
 	path = vendor/beipack
 	url = https://github.com/allisonkarlitskaya/beipack
 	branch = main
+[submodule "machines/node_modules"]
+	path = machines/node_modules
+	url = https://github.com/cockpit-project/node-cache.git
