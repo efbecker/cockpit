@@ -127,6 +127,49 @@ class TestMachinesMigration(machineslib.VirtualMachinesCase):
         # Libvirtd.service is not working on the destination
         self._testMigrationGeneric(True, False, "libvirtd")
 
+    def testCluster(self):
+        b = self.browser
+        machine1 = self.machine
+        machine2 = self.machines['machine2']
+
+        self.createVm("subVmTest1")
+        self.login_and_go("/machines")
+        # the cluster sets up SSH on its own
+        self.prepare(machine1, machine2, "authentication")
+        self.preCreateStorageOnDest(machine1, machine2)
+        self.waitVmRow("subVmTest1")
+
+        b.click("#card-pf-cluster button")
+        b.click("#cluster-add-host")
+        b.set_input_text("#cluster-address", "10.111.113.2")
+        b.click("#cluster-add-submit")
+        b.wait_in_text("#cluster-fingerprint", "SHA256:")
+        b.wait_val("#cluster-local-address", "10.111.113.1")
+        b.set_input_text("#cluster-user", "admin")
+        b.set_input_text("#cluster-password", "foobar")
+        b.click("#cluster-add-submit")
+        with b.wait_timeout(60):
+            b.wait_in_text("tr[data-row-id=cluster-machine2]", "Online")
+        self.assertIn("cockpit-machines-cluster", machine2.execute("cat /root/.ssh/authorized_keys"))
+
+        b.go("#/")
+        self.waitVmRow("subVmTest1")
+        self.performAction("subVmTest1", "migrate")
+        with b.wait_timeout(60):
+            b.wait_in_text("tr[data-host=machine2] .migrate-host-state", "Available")
+        b.click("tr[data-host=machine2] input[type=radio]")
+        b.click("#migrate-button")
+        with b.wait_timeout(120):
+            b.wait_not_present("#migrate-modal")
+        self.assertIn("running", machine2.execute("virsh domstate subVmTest1"))
+        self.assertNotIn("subVmTest1", machine1.execute("virsh list --all"))
+
+        b.go("#/cluster")
+        b.click("#cluster-remove-machine2")
+        b.click("#cluster-remove-confirm")
+        b.wait_not_present("tr[data-row-id=cluster-machine2]")
+        self.assertNotIn("cockpit-machines-cluster", machine2.execute("cat /root/.ssh/authorized_keys"))
+
     def _testMigrationGeneric(self, copy_storage, temporary, fail):
         b = self.browser
         machine1 = self.machine
@@ -144,6 +187,7 @@ class TestMachinesMigration(machineslib.VirtualMachinesCase):
 
         self.performAction("subVmTest1", "migrate")
         b.wait_visible("#migrate-modal")
+        b.click("#dest-mode-uri")
 
         if fail == "uri":
             # test failure for syntactically incorrect destination uri

@@ -3,7 +3,7 @@
  *
  * Copyright (C) 2018 Red Hat, Inc.
  */
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import cockpit from 'cockpit';
 
 import type { StoragePool, Network } from '../types';
@@ -12,9 +12,49 @@ import { Button } from "@patternfly/react-core/dist/esm/components/Button";
 import { Card, CardHeader } from "@patternfly/react-core/dist/esm/components/Card";
 import { Divider } from "@patternfly/react-core/dist/esm/components/Divider";
 import { Flex, FlexItem } from "@patternfly/react-core/dist/esm/layouts/Flex";
-import { ServerIcon, NetworkIcon, ArrowCircleUpIcon, ArrowCircleDownIcon } from '@patternfly/react-icons';
+import { ClusterIcon, ServerIcon, NetworkIcon, ArrowCircleUpIcon, ArrowCircleDownIcon } from '@patternfly/react-icons';
+
+import { superuser } from 'superuser';
+import { useEvent } from 'hooks';
+
+import { clusterList } from '../libvirtApi/cluster.js';
 
 import './aggregateStatusCards.css';
+import './cluster/cluster.scss';
+
+const _ = cockpit.gettext;
+
+const ClusterCard = () => {
+    useEvent(superuser, "changed");
+    const allowed = !!superuser.allowed;
+    const [hosts, setHosts] = useState<number | null>(null);
+
+    useEffect(() => {
+        if (allowed)
+            clusterList()
+                    .then(nodes => setHosts(nodes.length))
+                    .catch(ex => console.warn("Failed to read cluster:", String(ex)));
+    }, [allowed]);
+
+    if (!allowed)
+        return null;
+
+    return (
+        <Card id='card-pf-cluster'
+            className='ct-card-info'>
+            <CardHeader>
+                <Flex alignItems={{ default: 'alignItemsCenter' }}>
+                    <ClusterIcon />
+                    <Button onClick={() => cockpit.location.go(['cluster'])} variant="link">
+                        {hosts
+                            ? cockpit.format(cockpit.ngettext("Cluster with $0 host", "Cluster with $0 hosts", hosts), hosts)
+                            : _("Cluster")}
+                    </Button>
+                </Flex>
+            </CardHeader>
+        </Card>
+    );
+};
 
 export const AggregateStatusCards = ({
     storagePools,
@@ -69,6 +109,7 @@ export const AggregateStatusCards = ({
                     </Flex>
                 </CardHeader>
             </Card>
+            <ClusterCard />
         </>
     );
 };

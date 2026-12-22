@@ -23,6 +23,7 @@ import { EmptyStatePanel } from "cockpit-components-empty-state.jsx";
 import { HostVmsList } from "./components/vms/hostvmslist.jsx";
 import { StoragePoolList } from "./components/storagePools/storagePoolList.jsx";
 import { NetworkList } from "./components/networks/networkList.jsx";
+import { ClusterPage } from "./components/cluster/clusterPage.jsx";
 import { VmDetailsPage } from './components/vm/vmDetailsPage.jsx';
 import { ConsoleCardStates } from './components/vm/consoles/consoles.jsx';
 import { CreateVmAction } from "./components/create-vm-dialog/createVmDialog.jsx";
@@ -117,6 +118,8 @@ export const App = () => {
         body = <AppStoragePools />;
     } else if (path.length > 0 && path[0] == 'networks') {
         body = <AppNetworks />;
+    } else if (path.length > 0 && path[0] == 'cluster') {
+        body = <AppCluster />;
     }
 
     return body;
@@ -284,6 +287,15 @@ const AppNetworks = () => {
         <>
             {getInlineNotifications()}
             <NetworkList networks={networks} />
+        </>
+    );
+};
+
+const AppCluster = () => {
+    return (
+        <>
+            {getInlineNotifications()}
+            <ClusterPage />
         </>
     );
 };

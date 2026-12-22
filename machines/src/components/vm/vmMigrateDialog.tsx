@@ -5,10 +5,11 @@
  */
 
 import cockpit from 'cockpit';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import type { ConnectionName, VM } from '../../types';
 
+import { Alert } from "@patternfly/react-core/dist/esm/components/Alert";
 import { Button } from "@patternfly/react-core/dist/esm/components/Button";
 import { Checkbox } from "@patternfly/react-core/dist/esm/components/Checkbox";
 import { Flex, FlexItem } from "@patternfly/react-core/dist/esm/layouts/Flex";
@@ -16,17 +17,27 @@ import { Form, FormGroup } from "@patternfly/react-core/dist/esm/components/Form
 import {
     Modal, ModalBody, ModalFooter, ModalHeader
 } from '@patternfly/react-core/dist/esm/components/Modal';
+import { Progress, ProgressMeasureLocation } from "@patternfly/react-core/dist/esm/components/Progress";
 import { Radio } from "@patternfly/react-core/dist/esm/components/Radio";
+import { Spinner } from "@patternfly/react-core/dist/esm/components/Spinner";
 import { TextInput } from "@patternfly/react-core/dist/esm/components/TextInput";
 import { PopoverPosition } from "@patternfly/react-core/dist/esm/components/Popover";
 
+import { Table, Tbody, Td, Th, Thead, Tr } from '@patternfly/react-table';
+
 import { FormHelper } from 'cockpit-components-form-helper.jsx';
-import { domainGetAll, domainMigrateToUri } from '../../libvirtApi/domain.js';
+import {
+    domainAbortJob, domainGetAll, domainGetMigrationProgress, domainMigrateToUri, type MigrationProgress,
+} from '../../libvirtApi/domain.js';
+import { useClusterOverview, type ClusterEntry, type ClusterOverview } from '../../libvirtApi/cluster.js';
+import { appState } from '../../state';
 import { isEmpty, isObjectEmpty } from '../../helpers.js';
 import { ModalError } from 'cockpit-components-inline-notification.jsx';
+import { superuser } from 'superuser';
 import { useDialogs } from 'dialogs.jsx';
 
 import { InfoPopover } from '../common/infoPopover.jsx';
+import { NodeCpu, NodeMemory, clusterErrorText, clusterProblemText, errorText } from '../cluster/clusterUtils.jsx';
 
 import { VMS_CONFIG } from "../../config.js";
 
@@ -37,6 +48,135 @@ const _ = cockpit.gettext;
 interface ValidationFailed {
     destUri?: string;
 }
+
+type DestinationMode = "cluster" | "uri";
+
+function isAvailable(node: ClusterEntry): boolean {
+    return !!node.status && node.status.problems.length === 0;
+}
+
+const NodeAvailability = ({ node } : { node: ClusterEntry }) => {
+    if (node.error)
+        return <>{clusterErrorText(node.error)}</>;
+    if (!node.status)
+        return <Spinner size="md" aria-label={_("Checking")} />;
+    if (node.status.problems.length === 0)
+        return <>{_("Available")}</>;
+    return <>{node.status.problems.map((problem, index) => <div key={index}>{clusterProblemText(problem)}</div>)}</>;
+};
+
+const ClusterNodes = ({
+    overview,
+    selected,
+    setSelected,
+    onManage,
+} : {
+    overview: ClusterOverview,
+    selected: string | null,
+    setSelected: (id: string) => void,
+    onManage: () => void,
+}) => {
+    const { entries, vmProblems, error } = overview;
+
+    if (error)
+        return <Alert isInline variant="danger" title={errorText(error).text}>{errorText(error).detail}</Alert>;
+    if (entries === null)
+        return <Spinner size="lg" aria-label={_("Loading")} />;
+
+    const nodes = entries.filter(node => !node.self);
+    if (nodes.length === 0)
+        return (
+            <div id="migrate-no-hosts">
+                {_("There are no other hosts in the cluster yet.")} {" "}
+                <Button variant="link" isInline onClick={onManage}>{_("Add hosts")}</Button>
+            </div>
+        );
+
+    const blocked = !!vmProblems && vmProblems.length > 0;
+
+    return (
+        <>
+            {blocked &&
+                <Alert isInline variant="warning" id="migrate-vm-problems" title={_("This VM cannot be migrated")}>
+                    {vmProblems.map((problem, index) => <p key={index}>{clusterProblemText(problem)}</p>)}
+                </Alert>
+            }
+            <Table variant="compact" aria-label={_("Destination")} id="migrate-hosts">
+                <Thead>
+                    <Tr>
+                        <Th aria-label={_("Select")} />
+                        <Th width={25}>{_("Host")}</Th>
+                        <Th width={25}>{_("CPU")}</Th>
+                        <Th width={25}>{_("Memory")}</Th>
+                        <Th width={25}>{_("State")}</Th>
+                    </Tr>
+                </Thead>
+                <Tbody>
+                    {nodes.map((node, rowIndex) => {
+                        const selectable = isAvailable(node) && !blocked;
+                        return (
+                            <Tr key={node.id}
+                                data-host={node.name}
+                                isClickable={selectable}
+                                isRowSelected={selected === node.id}
+                                {...selectable && { onRowClick: () => setSelected(node.id) }}>
+                                <Td select={{
+                                    rowIndex,
+                                    variant: "radio",
+                                    isSelected: selected === node.id,
+                                    isDisabled: !selectable,
+                                    onSelect: () => setSelected(node.id),
+                                }} />
+                                <Td dataLabel={_("Host")}>
+                                    <div>{node.name}</div>
+                                    <div className="cluster-node-address">{node.address}</div>
+                                </Td>
+                                <Td dataLabel={_("CPU")}>{node.status && <NodeCpu status={node.status} />}</Td>
+                                <Td dataLabel={_("Memory")}>{node.status && <NodeMemory status={node.status} />}</Td>
+                                <Td dataLabel={_("State")} className="migrate-host-state"><NodeAvailability node={node} /></Td>
+                            </Tr>
+                        );
+                    })}
+                </Tbody>
+            </Table>
+        </>
+    );
+};
+
+const MigrationProgressBar = ({ vm, destination } : { vm: VM, destination: string }) => {
+    const [progress, setProgress] = useState<MigrationProgress | null>(null);
+    // A running VM keeps changing its memory, so the remaining amount can grow again
+    const percent = useRef(0);
+
+    useEffect(() => {
+        const timer = window.setInterval(() => {
+            domainGetMigrationProgress({ connectionName: vm.connectionName, objPath: vm.id })
+                    .then(result => {
+                        if (result) {
+                            percent.current = Math.max(percent.current, 100 * (1 - result.remaining / result.total));
+                            setProgress(result);
+                        }
+                    })
+                    // the VM is gone at the end
+                    .catch(ex => console.debug("Failed to get migration progress:", String(ex)));
+        }, 1000);
+        return () => window.clearInterval(timer);
+    }, [vm.connectionName, vm.id]);
+
+    return (
+        <Progress id="migrate-progress"
+                  title={cockpit.format(_("Migrating $0 to $1"), vm.name, destination)}
+                  value={percent.current}
+                  label={`${Math.floor(percent.current)}%`}
+                  measureLocation={ProgressMeasureLocation.outside}
+                  helperText={progress
+                      ? cockpit.format(_("$0 of $1 remaining, $2 seconds elapsed"),
+                                       cockpit.format_bytes(progress.remaining),
+                                       cockpit.format_bytes(progress.total),
+                                       Math.round(progress.elapsed / 1000))
+                      : _("Preparing the destination...")} />
+    );
+};
 
 const DestUriRow = ({
     validationFailed,
@@ -156,11 +296,22 @@ export const MigrateDialog = ({
     const [temporary, setTemporary] = useState(false);
     const [validationFailed, setValidationFailed] = useState<ValidationFailed>({});
 
-    const copyStorageHidden = !VMS_CONFIG.StorageMigrationSupported;
+    // The cluster belongs to the system's libvirt, and only root has the keys
+    const clusterSupported = connectionName === "system" && !!superuser.allowed;
+    const [mode, setMode] = useState<DestinationMode>(clusterSupported ? "cluster" : "uri");
+    const [selectedNode, setSelectedNode] = useState<string | null>(null);
+    const [canceling, setCanceling] = useState(false);
+    const canceled = useRef(false);
+    const overview = useClusterOverview({ vm: vm.uuid, enabled: clusterSupported });
+    const node = overview.entries?.find(entry => entry.id === selectedNode);
+
+    // Clusters only have shared storage, that has been checked already
+    const copyStorageHidden = mode === "cluster" || !VMS_CONFIG.StorageMigrationSupported;
+    const effectiveStorage = mode === "cluster" ? "nocopy" : storage;
 
     function validateParams() {
         const validation: ValidationFailed = {};
-        if (isEmpty(destUri.trim()))
+        if (mode === "uri" && isEmpty(destUri.trim()))
             validation.destUri = _("Destination URI must not be empty");
 
         return validation;
@@ -174,9 +325,24 @@ export const MigrateDialog = ({
         }
 
         setInProgress(true);
-        return domainMigrateToUri({ connectionName, objPath: vm.id, destUri, storage, temporary })
+        setDialogError({});
+        canceled.current = false;
+        return domainMigrateToUri({
+            connectionName,
+            objPath: vm.id,
+            destUri: mode === "cluster" && node ? node.uri : destUri,
+            migrateUri: mode === "cluster" ? node?.migrate_uri : undefined,
+            storage: effectiveStorage,
+            temporary
+        })
                 .then(() => {
                     Dialogs.close();
+                    if (mode === "cluster" && node)
+                        appState.addNotification({
+                            type: "success",
+                            text: cockpit.format(_("$0 is now running on $1"), vm.name, node.name),
+                            detail: "",
+                        });
                     if (!temporary)
                         cockpit.location.go(["vms"]);
                 })
@@ -187,15 +353,56 @@ export const MigrateDialog = ({
                 })
                 .catch(exc => {
                     setInProgress(false);
-                    setDialogError({ dialogError: _("Migration failed"), message: exc.message });
+                    setCanceling(false);
+                    if (!canceled.current)
+                        setDialogError({ dialogError: _("Migration failed"), message: exc.message });
                 });
     }
 
+    function onCancel() {
+        if (!inProgress) {
+            Dialogs.close();
+            return;
+        }
+        setCanceling(true);
+        canceled.current = true;
+        domainAbortJob({ connectionName, objPath: vm.id })
+                .catch(exc => {
+                    // most likely it was just about to finish, or has not really started
+                    console.warn("Failed to cancel migration:", exc.message);
+                    canceled.current = false;
+                    setCanceling(false);
+                });
+    }
+
+    function onManageCluster() {
+        Dialogs.close();
+        cockpit.location.go(["cluster"]);
+    }
+
     const body = (
-        <Form onSubmit={e => e.preventDefault()} isHorizontal>
-            <DestUriRow destUri={destUri}
-                        setDestUri={setDestUri}
-                        validationFailed={validationFailed} />
+        <Form onSubmit={e => e.preventDefault()} isHorizontal={mode === "uri"}>
+            {clusterSupported &&
+                <FormGroup role="radiogroup" isInline hasNoPaddingTop label={_("Destination")}>
+                    <Radio id="dest-mode-cluster" name="dest-mode"
+                           label={_("Host in the cluster")}
+                           isChecked={mode === "cluster"}
+                           onChange={() => setMode("cluster")} />
+                    <Radio id="dest-mode-uri" name="dest-mode"
+                           label={_("Other host")}
+                           isChecked={mode === "uri"}
+                           onChange={() => setMode("uri")} />
+                </FormGroup>
+            }
+            {mode === "cluster"
+                ? <ClusterNodes overview={overview}
+                                selected={selectedNode}
+                                setSelected={setSelectedNode}
+                                onManage={onManageCluster} />
+                : <DestUriRow destUri={destUri}
+                              setDestUri={setDestUri}
+                              validationFailed={validationFailed} />
+            }
             <DurationRow temporary={temporary}
                          setTemporary={setTemporary} />
             {!copyStorageHidden && <StorageRow storage={storage}
@@ -207,9 +414,9 @@ export const MigrateDialog = ({
     const dataCorruptionWarning = () => {
         const hasWriteableDisks = Object.values(vm.disks).findIndex(a => !a.readonly) !== -1;
 
-        if (temporary && storage === "nocopy" && hasWriteableDisks)
+        if (temporary && effectiveStorage === "nocopy" && hasWriteableDisks)
             return <div className="footer-warning">{_("Do not run this VM on the origin and destination hosts at the same time.")}</div>;
-        else if (temporary && storage === "copy")
+        else if (temporary && effectiveStorage === "copy")
             return <div className="footer-warning">{_("All VM activity, including storage, will be temporary. This will result in data loss on the destination host.")}</div>;
     };
 
@@ -219,20 +426,21 @@ export const MigrateDialog = ({
             <Button variant='primary'
                     id="migrate-button"
                     isLoading={inProgress}
-                    isDisabled={inProgress}
+                    isDisabled={inProgress || (mode === "cluster" && (!node || !isAvailable(node)))}
                     onClick={onMigrate}>
                 {_("Migrate")}
             </Button>
-            <Button id="cancel-button" variant='link' onClick={Dialogs.close}>
-                {_("Cancel")}
+            <Button id="cancel-button" variant='link' isDisabled={canceling} onClick={onCancel}>
+                {inProgress ? _("Cancel migration") : _("Cancel")}
             </Button>
         </ModalFooter>
     );
 
     return (
-        <Modal id="migrate-modal" position="top" variant="medium" isOpen onClose={Dialogs.close}>
+        <Modal id="migrate-modal" position="top" variant={mode === "cluster" ? "large" : "medium"} isOpen
+            {...!inProgress && { onClose: Dialogs.close }}>
             <ModalHeader title={_("Migrate VM to another host")}
-                description={copyStorageHidden && _("Storage volumes must be shared between this host and the destination host.")}
+                description={mode === "uri" && copyStorageHidden && _("Storage volumes must be shared between this host and the destination host.")}
             />
             <ModalBody>
                 {error.dialogError &&
@@ -241,7 +449,9 @@ export const MigrateDialog = ({
                         {...error.message && { dialogErrorDetail: error.message } }
                     />
                 }
-                {body}
+                {inProgress
+                    ? <MigrationProgressBar vm={vm} destination={mode === "cluster" && node ? node.name : destUri} />
+                    : body}
             </ModalBody>
             {footer}
         </Modal>
